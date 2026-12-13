@@ -1,18 +1,89 @@
 # AI编程助手
 
-一款运行在 Android 手机上的本地 / 云端双引擎 AI 编程助手。本地基于 llama.cpp 运行 GGUF 模型，支持通过 Termux 在端侧把生成的代码编译为完整 Android 工程并打包 APK；同时可切换云端大模型（通义千问等）走 API 推理。
+**把完整的「代码 → 编译 → 安装包」开发闭环装进口袋。**
 
-## 主要功能
+一款运行在 Android 手机上的 AI 编程助手。你在手机上用自然语言说出需求，它生成代码，**并直接在手机上编译成可安装的 APK**——不需要电脑、不需要服务器、不需要联网。当然，你也可以随时切到云端大模型，让它更强、更快。
 
-- **双引擎推理**：本地 GGUF 模型（llama.cpp + Adreno GPU 加速）/ 云端大模型 API，可随时切换
+<p align="center">
+  <b>手机写代码 · 手机编译 · 手机装 APK</b><br/>
+  本地 GGUF 引擎 + 云端大模型双引擎 · 端侧编译 · API 额度自动轮换
+</p>
 
-- **端侧编译**：Kotlin / Web / Java 代码经 Termux 构建为完整 Android 工程并打包 APK
+---
 
-- **多对话管理**：历史会话保存、查看、新建、删除
+## 为什么选它：核心亮点
 
-- **代码辅助**：流式生成、Think 分离、代码自动应用、Web 预览
+### 一、真正的「手机端开发闭环」——在手机上打代码并编译 APK
 
-- **模型管理**：SAF 文件夹授权扫描、GPU 加速层数可调、云端 Key 安全存储
+这是本项目最独特的能力：**从一句话需求到装得上的 APK，全程在手机完成**。
+
+- **写代码**：直接对 App 说需求，模型生成完整代码（Kotlin 原生工程或单文件 HTML）。
+- **编译**：生成的工程交给端侧编译器 / Termux 里的完整 Android SDK + Gradle，在手机上真编译，不是模拟、不是套壳贴图。
+- **装 APK**：编译完成给出安装入口，直接在手机上安装、运行、分享。
+
+三种开发模式，覆盖不同场景，前两种都支持端侧出 APK：
+
+| 模式 | 用途 | 出 APK 方式 |
+|---|---|---|
+| **Kotlin 原生** | 需要摄像头 / 蓝牙 / 传感器等硬件，或高帧率渲染 | 端侧 kotlinc + D8 真编译，或 Termux 完整 Gradle 编译 |
+| **Web 套壳** | 工具类、记账本、小游戏等 | 单文件 HTML 一键端侧套壳成 WebView APK |
+| **闲聊问答** | 查资料、问报错、理清逻辑 | 不吐代码，专注问答 |
+
+端侧编译还带 **OOM 防护闸门**：编译前检测可用内存，自动挂起本地模型释放空间，避免小模型 + K2 编译器叠加把手机搞崩。
+
+### 二、本地 / 云端双引擎，随时切换
+
+- **本地引擎**：基于 llama.cpp，支持 GGUF 模型 + Adreno GPU 加速，离线可用、隐私不出机。
+- **云端引擎**：内置 11 家服务商——DeepSeek、通义千问、智谱 GLM、Kimi、MiniMax、OpenAI、Claude、Gemini、Groq、OpenRouter、Mistral AI，另支持自定义 OpenAI 兼容端点（自建服务 / 中转）。
+- **一个模型走天下**：聊天与编程共用同一模型，无需手动切槽位。
+
+### 三、API Token 自动轮换——一个额度用完，自动换下一个
+
+这是为「多 Key / 多平台用户」准备的省心功能：
+
+- 当某个 Key 遇到 **402 / 429 / 欠费** 等额度耗尽错误时，App **自动把它标记为耗尽**，并从你已填写的其他 Key 里挑一个可用候选，**用同一个请求自动重发**。
+- 全流程无需手动干预，界面会提示「⚡ XX 额度不足，已自动切换 → YY」，模型胶囊同步显示新模型。
+- 切换后速度计时重新起算，统计不受影响。
+
+### 四、专为小模型打磨的代码质量防线
+
+1.5B 级小模型容易「敷衍」和「串台」，项目内置多道拦截网：
+
+- **代码质量硬闸**：输出必须是代码块、有效代码行达标，否则打回重写。
+- **代码审查与结构 warning**：识别结构性缺陷，分步生成时升级为阻断，避免污染后续步骤。
+- **提示词泄露清洗**：防止模型把 System Prompt / Few-Shot 的规则原话当注释吐出来。
+- **语言硬隔离**：各模式独立 System Prompt，杜绝 HTML 里写 Kotlin、Kotlin 里写 `<div>`。
+- **思考型模型适配**：正确处理 `<think>` 思考过程，避免误触发拦截。
+
+### 五、其他实用能力
+
+- **联网搜索**：抓取必应国内版与 StackOverflow API，把编程资料喂给模型做参考。
+- **代码自动应用 / Web 预览**：生成的代码一键应用，HTML 可实时预览。
+- **多对话管理**：历史会话保存、查看、新建、删除。
+- **流式生成 + Think 分离**：逐字输出，思考过程与正式答案分开呈现。
+- **模型管理**：SAF 文件夹授权扫描、GPU 加速层数可调。
+- **安全存储**：API Key 用 Android Keystore（AES-256/GCM）加密保存；权限最小化，不申请存储 / 摄像头 / 麦克风 / 定位等非必要权限。
+- **崩溃诊断**：面包屑日志 + SIGKILL 抓取，出问题可追溯。
+
+---
+
+## 快速开始
+
+### 编译
+
+环境要求：JDK 17、Android SDK（compileSdk 36 / Build Tools 34.0.0 / NDK）、Gradle 8.13。
+
+1. 在项目根目录创建 `local.properties`，写入 `sdk.dir=<你的 Android SDK 路径>`
+2. Android Studio 打开项目根目录，等待 Gradle Sync
+3. 命令行：`./gradlew assembleRelease`（或用仓库内的 `build-apk.sh`）
+
+### 使用
+
+- **本地模型**：从 ModelScope / Hugging Face 下载 GGUF（推荐 Qwen2.5-Coder-0.5B / 1.5B 的 Q4_K_M），在 App 内「设置 → 本地模型库」授权文件夹并扫描加载。模型权重不包含在本仓库中。
+- **云端模型**：在设置里选服务商、填 API Key 和模型名即可；填多个 Key 可启用额度自动轮换。
+- **端侧编译**：Kotlin / Web 模式需按 App 内引导配置 Termux 与 Android SDK 环境。
+
+---
 
 ## 目录结构
 
@@ -23,25 +94,12 @@ llama.cpp/    本地推理引擎源码（MIT，内置）
 gradle/       Gradle 配置
 ```
 
-## 编译
-
-环境要求：JDK 17、Android SDK（compileSdk 36 / Build Tools 34.0.0 / NDK）、Gradle 8.13。
-推荐模型：Qwen2.5-Coder-0.5B / 1.5B 的 Q4_K_M GGUF（从 ModelScope 或 Hugging Face 自行下载）。
-
-1. 在项目根目录创建 `local.properties`，写入 `sdk.dir=<你的 Android SDK 路径>`
-
-2. Android Studio 打开项目根目录，等待 Gradle Sync
-
-3. 命令行：`./gradlew assembleRelease`
-
-模型权重（.gguf）不包含在本仓库中，需自行下载后通过 App 内「设置 → 本地模型库」授权文件夹并扫描加载。
+---
 
 ## 开源协议
 
 - 本软件本体代码：**GPL-3.0**（见 [LICENSE](LICENSE)，copyleft，修改版对外分发须同源开放）
-
 - llama.cpp：**MIT**（见 [llama.cpp/LICENSE](llama.cpp/LICENSE)）
-
 - Qwen 模型：**Apache 2.0**（Qwen2.5-Coder-3B 除外，见 [NOTICE](NOTICE)）
 
 完整第三方声明见 [NOTICE](NOTICE)。
