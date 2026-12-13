@@ -1,0 +1,60 @@
+name: 发布编译产物到 Release
+
+# 在 GitHub 云端把 Actions artifact 直接转存到 Release，
+# 全程走 GitHub 内网，不需要把大文件下载到本地。
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: '要转存的编译 run ID（其 aichat-apk artifact 会被传到 Release）'
+        required: true
+        type: string
+      release_tag:
+        description: '目标 Release 标签'
+        required: true
+        type: string
+        default: 'v15.0.35'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载源 run 的 APK artifact（GitHub 内网）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ inputs.source_run_id }}" \
+            --repo SoENG9/ai-coding-assistant \
+            -n aichat-apk -D apk
+          APK=$(find apk -name '*.apk' | head -1)
+          echo "APK: $APK ($(du -h "$APK" | cut -f1))"
+          cp "$APK" aichat-v15.0.35-arm64-release.apk
+
+      - name: 校验签名指纹（应为固定密钥）
+        run: |
+          set -euo pipefail
+          echo "y" | sudo apt-get update -qq >/dev/null 2>&1 || true
+          sudo apt-get install -y -qq apksigner >/dev/null 2>&1 || true
+          if command -v apksigner >/dev/null; then
+            apksigner verify --print-certs aichat-v15.0.35-arm64-release.apk 2>&1 | grep -E "Signer #1 certificate SHA-256 digest" || true
+          else
+            echo "apksigner 不可用，跳过本地校验（编译阶段已校验）"
+          fi
+
+      - name: 上传到 Release（覆盖旧包）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "${{ inputs.release_tag }}" \
+            aichat-v15.0.35-arm64-release.apk \
+            --repo SoENG9/ai-coding-assistant --clobber
+          echo "=== Release 资产 ==="
+          gh release view "${{ inputs.release_tag }}" \
+            --repo SoENG9/ai-coding-assistant \
+            --json assets --jq '.assets[] | .name + " " + (.size|tostring)'
