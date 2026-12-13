@@ -9,6 +9,15 @@
   本地 GGUF 引擎 + 云端大模型双引擎 · 端侧编译 · 贴码直接打包 · API 额度自动轮换
 </p>
 
+> ### 📦 直接下载可安装 APK
+>
+> 不想自己编译？到 [Releases 页面](../../releases) 下载现成的安装包，扫码/传进手机即可安装：
+>
+> - **[aichat-v15.0.35-arm64-release.apk](../../releases/download/v15.0.35/aichat-v15.0.35-arm64-release.apk)** — 可安装正式包（arm64-v8a，Android 8.0+）
+> - **[功能演示视频](../../releases/download/v15.0.35/67320.mp4)** — 看它如何在手机上写代码、编译、装 APK
+>
+> 安装需允许「未知来源应用」。APK 经 v3 签名校验通过。
+
 ---
 
 ## 为什么选它：核心亮点
