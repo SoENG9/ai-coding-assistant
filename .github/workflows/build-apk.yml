@@ -21,6 +21,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # 初始化 Android SDK（使 sdkmanager 进入 PATH），与 Operit-L 流水线一致
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
       - name: Install Android SDK components
         run: |
           echo "y" | sdkmanager --licenses > /dev/null || true
