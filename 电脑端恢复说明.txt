@@ -1,0 +1,42 @@
+AI编程助手 v15.0.35 — 电脑端恢复说明
+====================================================
+
+一、这个包里是什么
+- 完整的 Android 项目源码（含全部源码、测试、llama.cpp 引擎）
+- 版本号 15.0.35 / versionCode 255
+- 已排除：build/ 构建产物、.gradle/ 缓存、APK、local.properties、任何密钥/模型权重
+- 已包含：android-stub.jar（端侧编译必需）、shell-res.apk、LICENSE、NOTICE
+
+二、电脑上打开步骤
+1. 解压到任意目录，例如 D:\projects\AIChat
+2. 用 Android Studio 打开（File → Open → 选到含 build.gradle.kts 的目录）
+3. 首次打开会自动 Gradle Sync，需要联网下载依赖
+
+三、需要自己配的两件事（包里故意没带）
+1. SDK 路径：设置环境变量 ANDROID_HOME / ANDROID_SDK_ROOT，或新建 local.properties：
+       sdk.dir=/你的/Android/SDK 路径
+   （Windows 示例：sdk.dir=C\:\\Users\\你\\AppData\\Local\\Android\\Sdk）
+   Android Studio 通常会自动生成，无需手动。
+2. 签名密钥：出于安全，仓库不含任何 keystore。release 产物为未签名 APK，
+   请用你自己的 keystore 签名后再分发；debug 构建 Android Studio 会自动用
+   本机 debug.keystore 签名，不影响开发调试。
+
+四、命令行编译（可选）
+   ./build-apk.sh release          # Linux/Mac，SDK 路径自动从环境变量或 local.properties 读取
+   ./gradlew assembleRelease       # 或直接用 gradlew
+   gradlew.bat assembleRelease     # Windows
+   ./gradlew testDebugUnitTest     # 跑单测
+   说明：build-apk.sh 不含任何本机硬编码路径，可直接使用。
+   OpenCL 路径按平台自动推导；如自动推导失败，可在 gradle.properties 覆盖：
+       opencl.includeDir=<NDK sysroot>/usr/include
+       opencl.library=<NDK sysroot>/usr/lib/aarch64-linux-android/libOpenCL.so
+
+五、编译环境要求
+- JDK 17
+- Android SDK：compileSdk 36 / targetSdk 34 / Build Tools 34.0.0 / NDK 27.0.12077973
+- Gradle 8.13（gradlew 会自动下载，需联网）
+
+六、常见问题
+- Gradle 缓存损坏（CorruptedCacheException）：删掉项目 .gradle/ 和 ~/.gradle/ 里对应缓存重编。
+- native 库 libllama.so 需要 NDK 编译：llama.cpp 源码已随包带上。
+- 详细的功能与版本历史见 README.md 与 README-历史版本记录.md。

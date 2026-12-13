@@ -1,0 +1,51 @@
+<resources>
+    <string name="app_name">AI编程助手</string>
+    <!-- [v8.2] 空对话引导 -->
+    <string name="hint_parsing">正在解析模型…</string>
+    <string name="hint_copying">正在复制模型到应用目录…</string>
+    <!-- v8.0 B1：加载分阶段进度反馈 -->
+    <string name="hint_copying_progress">正在复制模型到应用目录… 已复制 %1$d MB</string>
+    <string name="hint_loading_weights">正在装载模型权重…（大模型约需十几秒）</string>
+    <string name="hint_preparing_ctx">正在准备推理上下文…</string>
+    <string name="hint_thinking">正在思考并生成代码…</string>
+    <string name="hint_thinking_chat">正在思考…</string>
+    <!-- [v8.2] 缩短 hint：原「模型就绪，请输入编程需求」末字会掉到第二行，视觉不对称 -->
+    <string name="hint_ready">输入编程需求…</string>
+    <string name="hint_ready_chat">输入消息…</string>
+    <string name="searching">正在联网搜索资料…</string>
+    <string name="saved_toast">已保存到下载目录</string>
+    <string name="copied_toast">已复制到剪贴板</string>
+    <string name="no_code">本条回复中没有检测到代码块</string>
+    <!-- [v9.0] 导出完整项目 ZIP -->
+    <string name="zip_exported_toast">已导出完整项目 ZIP，可用 Android Studio 打开编译</string>
+    <string name="unloaded_toast">模型已卸载</string>
+    <string name="no_model_to_unload">当前没有已加载的模型</string>
+    <string name="status_generating">生成中… %1$d tokens · %2$s token/s</string>
+    <string name="status_cancelled">已取消</string>
+    <string name="step_idle">分步生成：输入需求后自动从第 1 步开始</string>
+    <string name="step_progress">分步生成：第 %1$d/%2$d 步进行中…</string>
+    <string name="step_bubble">▶ 第 %1$d/%2$d 步</string>
+    <string name="step_done_next">第 %1$d/%2$d 步已通过审查，点「下一步」继续</string>
+    <string name="step_all_done">全部 %1$d 步已完成</string>
+    <string name="step_blocked">第 %1$d/%2$d 步未通过审查，已停在此步</string>
+    <string name="status_rewriting">第 %1$d 稿重写中… %2$d tokens · %3$s token/s</string>
+    <!-- v6.5：截断后不再原样重发，自动从断点接着写 -->
+    <string name="status_continuing">检测到截断，正在从断点接着写…（已生成 %1$d 字符）</string>
+    <string name="status_reviewing">审查未通过（第 %1$d 稿），正在打回重写…</string>
+    <string name="review_rejected">⚠️ 第 %1$d 稿被审查拦下（未作为成品输出，代码见下方草稿）：\n%2$s\n\n正在按问题清单重写，稍候会自动替换；下方草稿可直接复制 / 打包。</string>
+    <string name="review_failed_banner">⚠️ 已用完 %1$d 稿，仍未通过审查，请勿直接使用：\n%2$s</string>
+    <!-- v12.29.0：审查未通过的稿不再被吞掉，代码留在屏幕上，可就地排错 -->
+    <string name="review_draft_hint">🐞 想自己修？点代码块下方的「🐞 带着问题排错」，审查意见会自动作为报错日志带入。</string>
+    <string name="review_soft_warning">ℹ️ 已生成（静态审查提示，请自行核对）：\n%1$s\n————————————</string>
+    <string name="status_done_reviewed">已完成 · 共 %1$d tokens · 平均 %2$s token/s · 审查通过（第 %3$d 稿）</string>
+    <string name="status_done_unverified">已完成 · 共 %1$d tokens · 平均 %2$s token/s · 审查未通过（第 %3$d 稿）</string>
+    <!-- v6.4：闲聊/聊天轮根本没跑代码审查，状态行不该谎称「审查通过」 -->
+    <string name="status_done_chat">已完成 · 共 %1$d tokens · 平均 %2$s token/s（第 %3$d 稿）</string>
+    <!-- v6.8：生成期间曾切后台暂停，速度已按活跃推理时间计算 -->
+    <string name="status_paused_note"> · 曾切后台暂停，速度按实际推理时间计算</string>
+    <string name="mode_switched">已切换到%1$s模式，对话记录已保留</string>
+    <string name="mode_switched_no_model">已切换到%1$s模式，加载模型后生效</string>
+    <string name="mode_step_off">该模式不使用分步生成，已自动关闭</string>
+    <string name="output_truncated_retry">模型输出截断，请重试（可点「清空对话」后重新发送）</string>
+    <string name="generation_cancelled">已停止生成</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- [v11.9] 端侧生成的 APK 放在 cacheDir/apkbuild，授予系统安装器临时读取权限 -->
+    <cache-path name="apkbuild" path="apkbuild/" />
+    <!-- [v12.0] A 方案：导出给 CodeAssist 导入的 Gradle 项目 ZIP -->
+    <cache-path name="codeassist" path="codeassist/" />
+    <external-path name="downloads" path="Download/" />
+    <!-- [v14.5.0] Termux 编译产物：ProjectBuild/app/build/outputs/apk/debug/app-debug.apk -->
+    <external-files-path name="termuxbuild" path="ProjectBuild/" />
+</paths>

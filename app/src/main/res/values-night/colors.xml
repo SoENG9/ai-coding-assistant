@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- [v13.4] 深色模式窗口背景：与 AppColors.dark.Bg (#121212) 一致，避免启动瞬间白闪 -->
+    <color name="app_window_bg">#121212</color>
+</resources>

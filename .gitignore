@@ -1,0 +1,40 @@
+# Gradle files
+.gradle/
+build/
+.kotlin/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS Files
+*.log
+
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+output.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# 模型权重（体积大且多为第三方协议，不由仓库分发，用户自行下载）
+*.gguf
+
+# Android Profiling
+*.hprof
+
+# 端侧打包链必需的运行时资产（shell-res.apk 被 *.apk 通配误伤，需豁免）
+!app/src/main/assets/shell/shell-res.apk

@@ -1,0 +1,45 @@
+AI编程助手 — 第三方开源声明
+========================================
+
+本项目（以下简称"本软件"）包含以下第三方开源组件。
+根据各自许可证要求，特此保留其版权与许可声明。
+
+
+一、llama.cpp（本地推理引擎）
+----------------------------------------
+许可证：MIT License
+版权：Copyright (c) 2023-2026 The ggml authors
+项目地址：https://github.com/ggml-org/llama.cpp
+许可全文：见仓库 llama.cpp/LICENSE
+说明：本软件内置 llama.cpp 作为本地 GGUF 模型推理引擎，
+      并针对 Android / Adreno OpenCL 做了适配。MIT 许可允许商用与修改，
+      仅需保留上述版权声明。
+
+
+二、Qwen 系列模型（用户自行下载的模型权重）
+----------------------------------------
+本软件推荐使用通义千问（Qwen）系列模型，模型权重不由本仓库分发，
+由用户自行从 Hugging Face 等渠道下载并遵守对应许可证：
+
+  • Qwen2.5-Coder-0.5B / 1.5B / 7B / 32B — Apache License 2.0
+  • Qwen3-4B — Apache License 2.0
+  • Qwen2.5-Coder-3B — 例外：使用 Qwen 自定义许可证（非 Apache 2.0），
+    商用前请自行查阅 https://huggingface.co/Qwen 对应模型页的 LICENSE。
+
+Apache License 2.0 全文：http://www.apache.org/licenses/LICENSE-2.0
+提示：本仓库不包含任何模型权重文件（.gguf），不涉及模型再分发。
+
+
+三、其他依赖
+----------------------------------------
+AndroidX / Jetpack Compose / Kotlin 等 Android 官方库：Apache License 2.0。
+CodeAssist（Google Play id com.tyron.code）为可选外部工具，本软件不捆绑分发其代码。
+
+
+版权与联系方式
+----------------------------------------
+本软件本体代码采用 GNU General Public License v3.0（GPL-3.0），
+详见仓库根目录 LICENSE。该协议为 copyleft：对外分发修改版（含打包后的 APK）
+须以同协议开放完整源码；仅自己使用或内部使用不受此约束。
+GPL-3.0 不附带 AGPL 的网络服务条款，适用于本地运行的桌面 / 移动应用。
+如某第三方声明有遗漏或不准确之处，请通过仓库 Issue 反馈。

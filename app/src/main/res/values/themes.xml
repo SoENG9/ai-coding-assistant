@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Base.Theme.AiChatSample" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- [v13.4] 窗口/系统栏背景跟随系统深浅色（DayNight + values/-night 资源），
+             配合 App 内跟随系统主题，消除启动瞬间与切换时的闪色 -->
+        <item name="android:windowBackground">@color/app_window_bg</item>
+        <item name="android:statusBarColor">@color/app_window_bg</item>
+        <item name="android:navigationBarColor">@color/app_window_bg</item>
+    </style>
+
+    <style name="Theme.AiChatSample" parent="Base.Theme.AiChatSample" />
+</resources>
