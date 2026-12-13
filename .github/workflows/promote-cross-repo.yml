@@ -1,0 +1,77 @@
+name: 跨仓库转存产物到 Release
+
+# 把「另一个仓库」某个 Actions run 的 artifact，直接转存为 Release 资产。
+# 全程走 GitHub 内网，不经过本地网络，无需下载到本地。
+# 用途：把 Operit-L 的 432MB 编译产物转到其 Release。
+on:
+  workflow_dispatch:
+    inputs:
+      source_repo:
+        description: '源仓库（artifact 所在）'
+        required: true
+        type: string
+        default: 'SoENG9/Operit-L'
+      source_run_id:
+        description: '源编译 run ID'
+        required: true
+        type: string
+        default: '49098161382'
+      artifact_name:
+        description: 'artifact 名称'
+        required: true
+        type: string
+        default: 'operit-android-1'
+      target_repo:
+        description: '目标仓库（Release 所在）'
+        required: true
+        type: string
+        default: 'SoENG9/Operit-L'
+      release_tag:
+        description: '目标 Release 标签（不存在会自动创建）'
+        required: true
+        type: string
+        default: 'v1.0-operit-l-arm64'
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载源 run 的 artifact（GitHub 内网）
+        env:
+          GH_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ inputs.source_run_id }}" \
+            --repo "${{ inputs.source_repo }}" \
+            -n "${{ inputs.artifact_name }}" -D artifact
+          echo "=== 产物清单 ==="
+          find artifact -type f -printf '%s  %p\n' | sort -rn \
+            | awk '{printf "%.1f MB  %s\n", $1/1048576, $2}'
+
+      - name: 转存 APK 到目标 Release
+        env:
+          GH_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.release_tag }}"
+          TARGET="${{ inputs.target_repo }}"
+          if ! gh release view "$TAG" --repo "$TARGET" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$TARGET" \
+              --title "Operit-L arm64 可安装 APK" \
+              --notes "云端编译产物（GitHub Actions android-build.yml）。源码见仓库，编译方式见 .github/workflows/android-build.yml。"
+          fi
+          n=0
+          while IFS= read -r apk; do
+            n=$((n+1))
+            base=$(basename "$apk")
+            cp "$apk" "operit-l-$base"
+            gh release upload "$TAG" "operit-l-$base" \
+              --repo "$TARGET" --clobber
+          done < <(find artifact -type f -name '*.apk')
+          echo "已转存 $n 个 APK"
+          echo "=== Release 资产 ==="
+          gh release view "$TAG" --repo "$TARGET" \
+            --json assets --jq '.assets[] | .name + "  " + (.size|tostring) + " bytes"'
