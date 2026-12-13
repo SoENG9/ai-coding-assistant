@@ -74,23 +74,26 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
 
-      # CI 临时密钥签名（Android Debug 规格），保证产物可直接安装。
-      # 注意：每次构建生成新密钥，跨构建签名不一致，覆盖安装需先卸载旧版；
-      # 长期方案是配置 GitHub Secrets 存固定 keystore。
-      - name: Sign APK
+      # 固定密钥签名（从 GitHub Secrets 恢复），保证跨构建签名一致、可覆盖安装。
+      # keystore 本体不进仓库，仅以 base64 存于 Secrets。
+      - name: Sign APK with fixed key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
         run: |
-          keytool -genkeypair -v -keystore ci.jks -alias cikey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass android -keypass android \
-            -dname "CN=Android Debug, O=Android, C=US"
+          set -euo pipefail
+          echo "$KEYSTORE_B64" | base64 -d > release.jks
           BT="$ANDROID_HOME/build-tools/36.0.0"
           UNSIGNED=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
           echo "unsigned: $UNSIGNED"
           "$BT/zipalign" -f 4 "$UNSIGNED" aligned.apk
           "$BT/apksigner" sign \
-            --ks ci.jks --ks-pass pass:android --key-pass pass:android \
+            --ks release.jks --ks-pass pass:"$KEYSTORE_PASS" --key-pass pass:"$KEYSTORE_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
             --out aichat-v15.0.35-arm64-release.apk aligned.apk
           "$BT/apksigner" verify --print-certs aichat-v15.0.35-arm64-release.apk
+          rm -f release.jks
           ls -lh aichat-v15.0.35-arm64-release.apk
 
       - name: Upload APK artifact
