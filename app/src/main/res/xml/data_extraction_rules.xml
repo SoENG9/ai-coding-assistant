@@ -1,19 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  数据提取规则（API 31+）。
+  安全策略：API Key 只存本机，不进云备份、不随设备迁移。
+  cloud-backup 用 <exclude> 精确排除；device-transfer 仅含非敏感对话数据，
+  API Key 文件同样排除，确保密钥永不离开本机。
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="sharedpref" path="token_vault.xml" />
+        <exclude domain="sharedpref" path="token_exhausted.xml" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="token_vault.xml" />
+        <exclude domain="sharedpref" path="token_exhausted.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

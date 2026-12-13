@@ -1,13 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  自动备份规则（API <= 30）。
+  安全策略：API Key 只存本机，绝不随云备份 / 设备迁移离开用户手机。
+  token_vault 存加密后的 API Key，token_exhausted 存额度耗尽标记，均排除。
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- API Key 密文：硬件级 Keystore 加密后仅落本机 SharedPreferences -->
+    <exclude domain="sharedpref" path="token_vault.xml" />
+    <exclude domain="sharedpref" path="token_exhausted.xml" />
 </full-backup-content>
