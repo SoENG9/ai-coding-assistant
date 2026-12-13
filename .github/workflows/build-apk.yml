@@ -1,0 +1,95 @@
+name: Build Android APK
+
+# 手动触发，或推 v* 标签触发
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK components
+        run: |
+          echo "y" | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.0.12077973" \
+            "cmake;3.31.6" \
+            "platform-tools"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
+      # 项目 OpenCL 后端（Adreno GPU 加速）编译期需要 NDK sysroot 里有
+      # libOpenCL.so 链接 stub 与 CL 头文件；标准 NDK 不带。这里用 Khronos
+      # 官方 ICD-Loader 交叉编译一个 stub 放进去（与原作者 gpu11 方案一致）。
+      # 运行时不打包该 stub：APK 通过 GGML_BACKEND_DL 动态加载设备驱动的
+      # libOpenCL.so（无 OpenCL 的设备自动回落 CPU 后端）。
+      - name: Build OpenCL ICD loader stub (arm64)
+        run: |
+          git clone --depth 1 https://github.com/KhronosGroup/OpenCL-Headers /tmp/ocl-headers
+          git clone --depth 1 https://github.com/KhronosGroup/OpenCL-ICD-Loader /tmp/icd-loader
+          # 用官方 OpenCL-Headers 覆盖 loader 自带头文件，保证版本一致
+          rm -rf /tmp/icd-loader/inc/CL
+          cp -r /tmp/ocl-headers/CL /tmp/icd-loader/inc/CL
+          export NDK="$ANDROID_HOME/ndk/27.0.12077973"
+          cmake -S /tmp/icd-loader -B /tmp/icd-build \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DOPENCL_ICD_LOADER_BUILD_TESTING=OFF \
+            -DOPENCL_ICD_LOADER_DISABLE_OPENCLON12=ON
+          cmake --build /tmp/icd-build -j2
+          STUB=$(find /tmp/icd-build -name "libOpenCL.so" | head -1)
+          echo "stub: $STUB ($(du -h "$STUB" | cut -f1))"
+          SYSROOT="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          cp "$STUB" "$SYSROOT/usr/lib/aarch64-linux-android/libOpenCL.so"
+          mkdir -p "$SYSROOT/usr/include/CL"
+          cp -r /tmp/ocl-headers/CL/. "$SYSROOT/usr/include/CL/"
+          echo "--- sysroot OpenCL 就位 ---"
+          ls -la "$SYSROOT/usr/lib/aarch64-linux-android/libOpenCL.so"
+          ls "$SYSROOT/usr/include/CL/" | head -5
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      # CI 临时密钥签名（Android Debug 规格），保证产物可直接安装。
+      # 注意：每次构建生成新密钥，跨构建签名不一致，覆盖安装需先卸载旧版；
+      # 长期方案是配置 GitHub Secrets 存固定 keystore。
+      - name: Sign APK
+        run: |
+          keytool -genkeypair -v -keystore ci.jks -alias cikey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug, O=Android, C=US"
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          UNSIGNED=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          echo "unsigned: $UNSIGNED"
+          "$BT/zipalign" -f 4 "$UNSIGNED" aligned.apk
+          "$BT/apksigner" sign \
+            --ks ci.jks --ks-pass pass:android --key-pass pass:android \
+            --out aichat-v15.0.35-arm64-release.apk aligned.apk
+          "$BT/apksigner" verify --print-certs aichat-v15.0.35-arm64-release.apk
+          ls -lh aichat-v15.0.35-arm64-release.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aichat-apk
+          path: aichat-v15.0.35-arm64-release.apk
+          retention-days: 30
